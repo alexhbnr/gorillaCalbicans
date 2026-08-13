@@ -8,4 +8,4 @@ In this study, we aimed to reconstruct _Candida albicans_ genomes from ancient D
 
 ## Authors
 
-Alex Huebner
+Alexander Hübner
