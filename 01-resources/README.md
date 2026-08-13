@@ -1,0 +1,5 @@
+## Overview of the content of the folder `01-resources`
+
+This folder contains files that are unchangeable resources for the analyses of this project.
+
+- `aDNA_samples.tsv`: overview of the ancient DNA samples (dental calculus, palaeofaeces, and latrine samples) that were screened for the presence of _C. albicans_. The sample information was obtained from AncientMetagenomeDir v22.12.0.
