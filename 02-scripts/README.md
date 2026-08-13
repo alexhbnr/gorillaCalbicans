@@ -6,3 +6,4 @@ this project.
 1. `PREP`: Data preparation
 
   - `PREP_download_from_ENA.Snakefile`: download the raw sequencing data of the ancient DNA samples from ENA.
+  - `PREP_run_nfcore_eager_aDNA_samples.Snakefile`: process the raw sequencing data using nf-core/eager to remove adapter sequences, quality filter and remove human DNA.
