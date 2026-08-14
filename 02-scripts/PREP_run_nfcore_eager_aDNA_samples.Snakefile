@@ -21,6 +21,21 @@ os.environ["OMP_NUM_THREADS"] = '1'
 
 #### SAMPLES ###################################################################
 adna_samples = pd.read_csv("01-resources/aDNA_samples.tsv", sep="\t")
+sample_ids = []
+for s in adna_samples.itertuples():
+    if s.project_name == "FellowsYates2021":
+        sample_id = s.sample_name[:6]
+    elif s.project_name == "Sabin2020":
+        sample_id = s.library_name
+    elif s.project_name == "Tett2019" or s.project_name == "Borry2020":
+        sample_id = s.sample_name.replace(" ", "")
+    elif s.project_name == "Wibowo2021":
+        sample_id = s.sample_name.split("/")[0].replace(" ", "")
+    else:
+        sample_id = s.sample_name
+    sample_ids.append(sample_id)
+adna_samples['sample_id'] = sample_ids
+SAMPLES = adna_samples['sample_id'].unique().tolist()
 ################################################################################
 
 #### Auxilliary functions ######################################################
@@ -32,11 +47,22 @@ chemistry = {
         'Illumina HiSeq 2000', 'Illumina MiSeq'],
 }
 instrument_model = {sequencer: chem for chem in chemistry for sequencer in chemistry[chem]}
+
+
+def return_fastqs(wildcards):
+    eager_tbl = pd.read_csv(checkpoints.generate_eager_tsv.get(**wildcards).output[0], sep="\t", index_col=[0])
+    sample_name = adna_samples.loc[adna_samples['archive_sample_accession'] == wildcards.sample, 'sample_name'].unique()[0]
+    archive_accessions = adna_samples.loc[adna_samples['sample_name'] == sample_name, 'archive_sample_accession'].unique().tolist()
+    libs = eager_tbl.loc[archive_accessions]['Library_ID'].tolist()
+    return [f"tmp/eager_fastqs/{lib}.fastq.gz" for lib in libs]
 ################################################################################
 
 rule all:
     input:
-        expand("04-analysis/eager/adna_samples_{strandedness}.done", strandedness=['dsdna', 'ssdna'])
+        expand("04-analysis/eager/adna_samples_{strandedness}.done", strandedness=['dsdna', 'ssdna']),
+        "05-results/PREP_Nextflow_EAGER_noReads_aDNA_samples.tsv"
+#
+#### Run nf-core/eager #########################################################
 
 rule generate_eager_tsv:
     output:
@@ -47,11 +73,11 @@ rule generate_eager_tsv:
         mem_mb = 4000
     threads: 1
     run:
-        eager = (adna_samples[['archive_data_accession', 'archive_sample_accession',
+        eager = (adna_samples[['archive_data_accession', 'sample_id',
                           'strand_type', 'library_treatment', 'library_layout',
                           'library_strategy', 'sample_host', 'instrument_model']]
             .rename({'archive_data_accession': 'Library_ID',
-                     'archive_sample_accession': 'Sample_Name',
+                     'sample_id': 'Sample_Name',
                      'strand_type': 'Strandedness',
                      'library_treatment': 'UDG_Treatment',
                      'library_layout': 'SeqType',
@@ -87,25 +113,104 @@ rule generate_eager_tsv:
 
 rule run_eager:
     input:
-        tsv = "04-analysis/eager/adna_samples_{strandedness}.tsv",
-        fa = "03-data/refgenomes/hs37ds.fa"
+        "04-analysis/eager/adna_samples_{strandedness}.tsv"
     output:
         touch("04-analysis/eager/adna_samples_{strandedness}.done")
     message: "Run nf-core/EAGER to process the sequencing data of all ancient dental calculus {wildcards.strandedness} libraries"
     params:
-        revadapter_seq = lambda wildcards: "--clip_reverse_adaptor GGAAGAGCGTCGTGTAGGGAAAGAGTGTAGATCTCGGTGGTCGCCGTATCATT" if wildcards.strandedness == "ssdna" else ""
+        fa = "03-data/refgenomes/hs37ds.fa",
+        revadapter_seq = lambda wildcards: "--clip_reverse_adaptor GGAAGAGCGTCGTGTAGGGAAAGAGTGTAGATCTCGGTGGTCGCCGTATCATT" if wildcards.strandedness == "ssdna" else "",
         outdir = "04-analysis/eager/adna_samples_{strandedness}"
     shell:
         """
         nextflow run nf-core/eager -r 2.4.2 \
             -profile eva,archgen \
-            --input "{input.tsv}" \
-            --fasta "${{PWD}}/{input.fa}" \
+            --input "{input}" \
+            --fasta "${{PWD}}/{params.fa}" \
             --skip_deduplication --skip_damage_calculation \
             --complexity_filter_poly_g \
-            --skip_collapse \
             {params.revadapter_seq} \
             --outdir "{params.outdir}"
         """
+
+################################################################################
+
+#### Extract the unaligned reads in FastQ format ###############################
+
+rule samtools_filter:
+    input:
+        expand("04-analysis/eager/adna_samples_{strandedness}.done", strandedness=['dsdna', 'ssdna'])
+    output:
+        "tmp/eager_fastqs/{lib}.fastq.gz"
+    message: "Filter for non-aligned reads and convert to FastQ format: {wildcards.lib}"
+    container: "https://depot.galaxyproject.org/singularity/samtools%3A1.18--h50ea8bc_1"
+    resources:
+        mem_mb = 4000
+    params:
+        bam = "04-analysis/eager/adna_samples/mapping/bwa/{lib}_PE.mapped.bam"
+    threads: 1
+    shell:
+        """
+        samtools fastq -f 4 {params.bam} | gzip > {output}
+        """
+
+rule concat_fastqs:
+    input:
+        fqs = lambda wildcards: return_fastqs(wildcards)
+    output:
+        "03-data/eager_fastqs/{sample}.fastq.gz"
+    message: "Concatenate the FastQ files: {wildcards.sample}"
+    resources:
+        mem_mb = 4000
+    params:
+        tmpdir = "tmp/eager_fastqs",
+        outdir = "03-data/eager_fastqs"
+    run:
+        if not os.path.isdir(params.outdir):
+            os.makedirs(params.outdir)
+
+        libraries = [os.path.basename(fn).replace(".fastq.gz", "")
+                     for fn in input['fqs']]
+        if len(libraries) == 1:  # single library per sample
+            for lib in libraries:
+                os.rename(f"{os.getcwd()}/{params.tmpdir}/{lib}.fastq.gz",
+                          f"{os.getcwd()}/{params.outdir}/{wildcards.sample}.fastq.gz")
+        else:  # more than one library per sample
+            with open(f"{os.getcwd()}/{params.outdir}/{wildcards.sample}.fastq.gz", "wb") as outfile:
+                for lib in libraries:
+                    for line in open(f"{os.getcwd()}/{params.tmpdir}/{lib}.fastq.gz", "rb"):
+                        outfile.write(line)
+
+rule count_reads:
+    input:
+        "03-data/eager_fastqs/{sample}.fastq.gz"
+    output:
+        temp("03-data/eager_fastqs/{sample}.n")
+    message: "Count the number of non-mapped reads: {wildcards.sample}"
+    container: "https://depot.galaxyproject.org/singularity/bioawk%3A1.0--he4a0461_9"
+    resources:
+        mem_mb = 4000
+    shell:
+        """
+        bioawk -c fastx 'END{{print NR}}' {input} > {output}
+        """
+
+rule summarise_count_reads:
+    input:
+        expand("03-data/eager_fastqs/{sample}.n", sample=SAMPLES)
+    output:
+        "05-results/PREP_Nextflow_EAGER_noReads_aDNA_samples.tsv"
+    message: "Summarise the number of reads per sample"
+    resources:
+        mem_mb = 4000
+    run:
+        (pd.DataFrame([(os.path.basename(fn).replace('.n', ''),
+                       int(line.rstrip()))
+                       for fn in input
+                       for line in open(fn, 'rt')],
+                     columns=['sample', 'nReads'])
+            .sort_values(['sample'])
+            .to_csv(output[0], sep='\t', index=False)
+        )
 
 ################################################################################
