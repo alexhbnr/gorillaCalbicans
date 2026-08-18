@@ -9,3 +9,7 @@ this project.
   - `PREP_run_nfcore_eager_aDNA_samples.Snakefile`: process the raw sequencing data using nf-core/eager to remove adapter sequences, quality filter and remove human DNA.
   - `PREP_prepare_HMP_data.Snakefile`: download the sequencing data of 20 individuals from the Human Microbiome Project with paired stool, tongue, and plaque samples from SRA
   - `PREP_prepare_database_Kraken2.Snakefile`: download the reference sequences from NCBI RefSeq and built a Kraken2 database
+
+2. `TAXO`: Taxonomic profiling
+
+  - `TAXO_Kraken2_aDNA_samples.Snakefile`: taxonomically profile the ancient DNA samples with Kraken2
