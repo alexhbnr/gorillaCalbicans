@@ -31,7 +31,7 @@ rule kraken2_download_taxonomy:
     message: "Download NCBI taxonomy"
     conda: "ENVS_Kraken2.yaml"
     params:
-        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal_240912"
+        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal"
     shell:
         "kraken2-build --download-taxonomy --db {params.dbname} --use-ftp"
 
@@ -43,7 +43,7 @@ rule kraken2_download_library:
     message: "Download and add to the Kraken2 database: {wildcards.dbcomp}"
     conda: "ENVS_Kraken2.yaml"
     params:
-        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal_240912"
+        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal"
     threads: 1
     shell:
         """
@@ -61,7 +61,7 @@ rule kraken2_build_database:
         mem_mb = 1500,
         cores = 20
     params:
-        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal_240912",
+        dbname = "03-data/refdbs/kraken2_ncbirefseq_universal",
         max_db_size = 95000000000
     threads: 20
     shell:
