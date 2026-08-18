@@ -8,3 +8,4 @@ this project.
   - `PREP_download_from_ENA.Snakefile`: download the raw sequencing data of the ancient DNA samples from ENA.
   - `PREP_run_nfcore_eager_aDNA_samples.Snakefile`: process the raw sequencing data using nf-core/eager to remove adapter sequences, quality filter and remove human DNA.
   - `PREP_prepare_HMP_data.Snakefile`: download the sequencing data of 20 individuals from the Human Microbiome Project with paired stool, tongue, and plaque samples from SRA
+  - `PREP_prepare_database_Kraken2.Snakefile`: download the reference sequences from NCBI RefSeq and built a Kraken2 database
