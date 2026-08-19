@@ -1,0 +1,8 @@
+name: sam2lca
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - sam2lca
+
