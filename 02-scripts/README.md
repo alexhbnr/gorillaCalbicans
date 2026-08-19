@@ -14,3 +14,7 @@ this project.
 2. `TAXO`: Taxonomic profiling
 
   - `TAXO_Kraken2_aDNA_samples.Snakefile`: taxonomically profile the ancient DNA samples with Kraken2
+
+3. `ALGN`: Sequence alignment
+
+  - `ALGN_sam2lca_aDNA_samples.Snakefile`: competitively align the sequencing data of the ancient DNA samples against 10 reference genomes of the genus _Candida_ and taxonomically assign them to a taxon using a LCA algorithm

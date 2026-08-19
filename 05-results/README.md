@@ -10,3 +10,7 @@ This folder contains the results of the analyses of this project.
 2. `TAXO`: Taxonomic profiling
 
   - `TAXO_Kraken2_ar_bac_plas_vir_hum_fun_plant_uni_vert-aDNA_samples_shotgun.tsv`: the summary of the taxa, with a particular focus on the fungi, identified by Kraken2 in the ancient DNA samples
+
+3. `ALGN`: Sequence alignment
+
+  - `ALGN_sam2lca_Candida_aDNA_samples.tsv`: the number of sequences of the ancient DNA samples that could be assigned to different _Candida_ species with a minimum sequence identity of 90% after competitive aligning them
