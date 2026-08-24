@@ -67,7 +67,7 @@ rule kraken2_singleend:
         reads = "04-analysis/kraken2/adna/{sample}_classifiedreads.txt.gz",
         report = "04-analysis/kraken2/adna/{sample}_report.txt"
     message: "Classify against the ar_bac_plas_vir_hum_fun_plant_uni_vert database using Kraken2: {wildcards.sample}"
-    conda: "ENVS_Kraken2_Bracken.yaml"
+    conda: "ENVS_Kraken2.yaml"
     resources:
         mem_mb = 800000
     params:
