@@ -28,7 +28,8 @@ hmp_samples.loc[hmp_samples['tissue'] == "Tongue dorsum", 'tissue'] = 'tongue'
 # Generate sample dict
 sample_ids = {}
 for s in hmp_samples.itertuples():
-    sample_ids[f"{s.subject_id}-{s.tissue}"] = s.sra_id
+    if s.tissue == "stool":
+        sample_ids[f"{s.subject_id}-{s.tissue}"] = s.sra_id
 ################################################################################
 
 #### Auxilliary functions ######################################################
@@ -58,13 +59,13 @@ rule search_for_SRR_id:
     # Uses a Python script that implements the look-up of SRA data from
     # http://bioinfo.umassmed.edu/bootstrappers/guides/main/python_get_sra_run_ids.html
     output:
-        info = temp("tmp/{sample}_info.tab.txt"),
-        urls = temp("tmp/{sample}_urls.tab.txt")
+        info = temp("tmp/fastqdump/{sample}_info.tab.txt"),
+        urls = temp("tmp/fastqdump/{sample}_urls.tab.txt")
     message: "Extract SRR ids of Illumina sequencing runs of sample {wildcards.sample}"
     conda: "ENVS_Python_v2.7.yaml"
     params:
         srs = lambda wildcards: sample_ids[wildcards.sample],
-        outprefix = "tmp/{sample}"
+        outprefix = "tmp/fastqdump/{sample}"
     shell:
         """
         python getSraRunsFromAccIds.py \
@@ -74,8 +75,8 @@ rule search_for_SRR_id:
 
 checkpoint extract_sra_urls:
     input:
-        info = "tmp/{sample}_info.tab.txt",
-        urls = "tmp/{sample}_urls.tab.txt"
+        info = "tmp/fastqdump/{sample}_info.tab.txt",
+        urls = "tmp/fastqdump/{sample}_urls.tab.txt"
     output: "03-data/HMP_pairedSamples/{sample}.sra_urls.txt"
     message: "Extract SRA urls from Illumina sequencing run for sample: {wildcards.sample}"
     run:
@@ -90,23 +91,36 @@ rule download_sra:
     input:
         "03-data/HMP_pairedSamples/{sample}.sra_urls.txt"
     output:
-        temp("03-data/HMP_pairedSamples/{sample}.fastq.gz")
+        temp("03-data/HMP_pairedSamples/{sample}.fastqdump.gz")
     message:
         "Download sequencing data from HMP for sample: {wildcards.sample}"
     container: "docker://quay.io/biocontainers/sra-tools:3.4.1--h4304569_1"
+    resources:
+        download = 1
     params:
         runs = lambda wildcards: get_runs(wildcards)
     shell:
         """
-        fastq-dump -Z {params.runs} | \
-        awk -c fastx '{{
+        fastq-dump -Z {params.runs} | gzip > {output}
+        """
+
+rule discard_lowquality_reads:
+    input:
+        "03-data/HMP_pairedSamples/{sample}.fastqdump.gz"
+    output:
+        temp("03-data/HMP_pairedSamples/{sample}.fastq.gz")
+    message: "Discard the low-quality reads: {wildcards.sample}"
+    container: "https://depot.galaxyproject.org/singularity/bioawk%3A1.0--he4a0461_9"
+    shell:
+        """
+        bioawk -c fastx '{{
                 if (gsub(/N/,"",$seq) < 20) {{
                     print "@"$name" "$comment;
                     print $seq;
                     print "+"$name" "$comment;
                     print $qual;
                 }}
-        }}' | \
+        }}' {input} | \
         gzip > {output}
         """
 
