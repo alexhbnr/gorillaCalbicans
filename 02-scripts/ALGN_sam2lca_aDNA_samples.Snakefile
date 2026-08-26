@@ -36,10 +36,15 @@ def expected_samples(wildcards):
                       sep="\t")
     return [f"04-analysis/candida_bt2_alignment/adna/{sample}.sam2lca.json" for sample in tbl['sample'].values]
 
+def expected_ratio_samples(wildcards):
+    tbl = pd.read_csv(checkpoints.identify_calbicans_positive_samples.get(**wildcards).output[0],
+                      sep="\t")
+    return [f"04-analysis/candida_bt2_alignment/adna/{sample}.ratio_chrR_others.txt" for sample in tbl['sample'].values]
+
 ################################################################################
 
 wildcard_constraints:
-    sample = "[A-Za-z0-9-]+"
+    sample = "([A-Za-z0-9-]+|UT43.2|UT30.3)"
 
 rule all:
     input:
@@ -231,7 +236,7 @@ rule discard_duplicates:
     output:
         temp("tmp/candida_bt2_alignment/{sample}.nodup.bam")
     message: "Remove duplicates: {wildcards.sample}"
-    conda: "ENVS_sam2lca.yaml"
+    container: "https://depot.galaxyproject.org/singularity/samtools%3A1.18--h50ea8bc_1"
     group: "discard_dup"
     resources:
         mem_mb = 2000
@@ -244,7 +249,7 @@ rule samtools_index_nodup:
     output:
         temp("tmp/candida_bt2_alignment/{sample}.nodup.bam.bai")
     message: "Index BAM file without duplicates: {wildcards.sample}"
-    conda: "ENVS_samtools.yaml"
+    container: "https://depot.galaxyproject.org/singularity/samtools%3A1.18--h50ea8bc_1"
     group: "discard_dup"
     resources:
         mem_mb = 2000
@@ -305,5 +310,80 @@ checkpoint summarise_sam2lca:
             if c not in ['name', 'taxid']:
                 res[c] = res[c].astype(int)
         res.to_csv(output[0], sep="\t", index=False)
+
+################################################################################
+
+#### Ratio chrR vs other chromosomes ###########################################
+
+rule bam2sam:
+    input:
+        "tmp/candida_bt2_alignment/{sample}.nodup.bam"
+    output:
+        pipe("tmp/candida_bt2_alignment/{sample}.nodup.sam")
+    message: "Convert BAM to SAM format: {wildcards.sample}"
+    container: "https://depot.galaxyproject.org/singularity/samtools%3A1.18--h50ea8bc_1"
+    resources:
+        mem_mb = 4000
+    threads: 1
+    shell:
+        """
+        samtools view {input} > {output}
+        """
+        
+
+rule determine_ratio:
+    input:
+        "tmp/candida_bt2_alignment/{sample}.nodup.sam"
+    output:
+        "04-analysis/candida_bt2_alignment/adna/{sample}.ratio_chrR_others.txt"
+    message: "Determine the ratio of sequences aligning to chrR vs the other chromosomes: {wildcards.sample}"
+    container: "https://depot.galaxyproject.org/singularity/bioawk%3A1.0--he4a0461_9"
+    resources:
+        mem_mb = 4000
+    threads: 1
+    shell:
+        """
+        bioawk -c sam '{{
+            ref[$rname] += 1
+        }} END {{
+            for (r in ref) {{
+                print r "\t" ref[r]
+            }}
+        }}' {input} > {output}
+        """
+
+rule summarise_ratio:
+    input:
+        lambda wildcards: expected_ratio_samples(wildcards)    
+    output:
+        "05-results/ALGN_ratio_chrR_to_others.tsv"
+    message: "Summarise the ratio of sequences aligning to chrR vs the other chromosomes"
+    resources:
+        mem_mb = 4000
+    threads: 1
+    run:
+        chrr = ['NC_032096.1', 'NC_012867.1', 'NC_014693.1',
+                'NC_022162.1', 'NC_005253.2', 'NC_022156.1',
+                'NC_022169.1', 'NW_003020054.1']
+
+        results = []
+        for fn in input:
+            sample = os.path.basename(fn).replace(".ratio_chrR_others.txt", "")
+            mapstats = (pd.read_csv(fn, sep="\t", header=None,
+                                    names=['chr', 'n'])
+                        .assign(sample=sample)
+            )
+            mapstats['chrr'] = mapstats['chr'].isin(chrr)
+            results.append(
+                mapstats.groupby(['sample', 'chrr'], as_index=False)['n'].agg('sum')
+            )
+
+        tbl = pd.concat(results)
+        tbl['chrr'] = tbl['chrr'].replace({False: 'autosomes',
+                                           True: 'mitochondrium'})
+        tbl = tbl.pivot(index='sample', columns='chrr', values='n')
+        tbl['ratio'] = tbl['mitochondrium'] / tbl['autosomes']
+
+        tbl.to_csv(output[0], sep="\t", float_format="%.3f")
 
 ################################################################################
