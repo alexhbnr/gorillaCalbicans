@@ -16,3 +16,6 @@ This folder contains the results of the analyses of this project.
 
   - `ALGN_sam2lca_Candida_aDNA_samples.tsv`: the number of sequences of the ancient DNA samples that could be assigned to different _Candida_ species with a minimum sequence identity of 95% after competitive aligning them
   - `ALGN_ratio_chrM_to_others.tsv`: the ratio of sequences aligning to the mitochondrial genomes to the ones aligning to autosomes
+  - `ALGN_CalbicansSC5314_alignment_breadth_depth.tsv`: the breadth and depth per chromosome of the reconstructed _C. albicans_ genomes
+  - `ALGN_CalbicansSC5314_alignment_callable_sites.tsv`: the number of sites of the _C. albicans_ SC5314 genome for which at least a single allele was observed 
+  - `ALGN_CalbicansSC5314_alignment_nReads.tsv`: the overview of the number of aligned sequences against the _C. albicans_ SC5314 reference genome

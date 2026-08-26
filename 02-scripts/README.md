@@ -18,3 +18,4 @@ this project.
 3. `ALGN`: Sequence alignment
 
   - `ALGN_sam2lca_aDNA_samples.Snakefile`: competitively align the sequencing data of the ancient DNA samples against 10 reference genomes of the genus _Candida_ and taxonomically assign them to a taxon using a LCA algorithm
+  - `ALGN_Calbicans_reconstruction.Snakefile`: align the sequencing data of the capture-enriched samples against the reference genome _C. albicans_ to reconstruct its genome
