@@ -48,7 +48,8 @@ wildcard_constraints:
 
 rule all:
     input:
-        "05-results/ALGN_sam2lca_Candida_aDNA_samples.tsv"
+        "05-results/ALGN_sam2lca_Candida_aDNA_samples.tsv",
+        "05-results/ALGN_ratio_chrM_to_others.tsv"
 
 #### Identify samples with C. albicans sequences ###############################
 
@@ -356,7 +357,7 @@ rule summarise_ratio:
     input:
         lambda wildcards: expected_ratio_samples(wildcards)    
     output:
-        "05-results/ALGN_ratio_chrR_to_others.tsv"
+        "05-results/ALGN_ratio_chrM_to_others.tsv"
     message: "Summarise the ratio of sequences aligning to chrR vs the other chromosomes"
     resources:
         mem_mb = 4000

@@ -15,4 +15,4 @@ This folder contains the results of the analyses of this project.
 3. `ALGN`: Sequence alignment
 
   - `ALGN_sam2lca_Candida_aDNA_samples.tsv`: the number of sequences of the ancient DNA samples that could be assigned to different _Candida_ species with a minimum sequence identity of 95% after competitive aligning them
-  - `ALGN_ratio_chrR_to_others.tsv`: the ratio of sequences aligning to the mitochondrial genomes to the ones aligning to autosomes
+  - `ALGN_ratio_chrM_to_others.tsv`: the ratio of sequences aligning to the mitochondrial genomes to the ones aligning to autosomes
