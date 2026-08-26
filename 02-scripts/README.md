@@ -19,3 +19,4 @@ this project.
 
   - `ALGN_sam2lca_aDNA_samples.Snakefile`: competitively align the sequencing data of the ancient DNA samples against 10 reference genomes of the genus _Candida_ and taxonomically assign them to a taxon using a LCA algorithm
   - `ALGN_Calbicans_reconstruction.Snakefile`: align the sequencing data of the capture-enriched samples against the reference genome _C. albicans_ to reconstruct its genome
+  - `ALGN_Calbicans_authentication.Snakefile`: authenticate the presence of ancient DNA in the sequencing data used to reconstruct the _C. albicans_ genomes of BIT001 and Zape2

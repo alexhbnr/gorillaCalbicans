@@ -19,3 +19,6 @@ This folder contains the results of the analyses of this project.
   - `ALGN_CalbicansSC5314_alignment_breadth_depth.tsv`: the breadth and depth per chromosome of the reconstructed _C. albicans_ genomes
   - `ALGN_CalbicansSC5314_alignment_callable_sites.tsv`: the number of sites of the _C. albicans_ SC5314 genome for which at least a single allele was observed 
   - `ALGN_CalbicansSC5314_alignment_nReads.tsv`: the overview of the number of aligned sequences against the _C. albicans_ SC5314 reference genome
+  - `ALGN_Calbicans_authentication_edit_distances.tsv`: the overview of the edit distance to the _C. albicans_ SC5314 genome for the genomes reconstructed from BIT001 and Zape2
+  - `ALGN_Calbicans_authentication_misincorporations.tsv`: the overview of the amount of ancient DNA damage for the genomes reconstructed from BIT001 and Zape2
+  - `ALGN_Calbicans_authentication_readlength.tsv`: the read length distribution of sequences of BIT001 and Zape2 aligned to the _C. albicans_ SC5314 reference genome 
