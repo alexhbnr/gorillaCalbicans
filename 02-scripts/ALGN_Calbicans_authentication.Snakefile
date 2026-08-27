@@ -218,8 +218,8 @@ rule damageprofiler:
         """
 
 rule summary_misincorporations:
-    input:
-        expand("04-analysis/CalbicansSC5314_alignment/damage/{sample}/editDistance.txt", sample=samples)
+    # input:
+    #     expand("04-analysis/CalbicansSC5314_alignment/damage/{sample}/editDistance.txt", sample=samples)
     output:
         "05-results/ALGN_Calbicans_authentication_misincorporations.tsv"
     message: "Summarise the amount of DNA damage across all samples"
@@ -229,21 +229,25 @@ rule summary_misincorporations:
         dir = "04-analysis/CalbicansSC5314_alignment/damage"
     run:
         misincorps = []
+        input = [f"04-analysis/CalbicansSC5314_alignment/damage/{sample}/editDistance.txt" for sample in samples]
         for fn in input:
             sample = os.path.basename(os.path.dirname(fn))
-            misincorp = pd.read_csv(f"04-analysis/CalbicansSC5314_alignment/damage/{sample}/misincorporation.txt",
-                                    sep="\t", skiprows=3)
-            misincorp = misincorp.query('Pos < 26').copy()
-            misincorp['G>T'] = misincorp['G>T'].str.replace("00.0", "0").astype(float)
-            misincorp['sample'] = sample
-            misincorps.append(misincorp.iloc[:, [30] + list(range(1, 21))])
+            misincorp_5p = pd.read_csv(f"04-analysis/CalbicansSC5314_alignment/damage/{sample}/5p_freq_misincorporations.txt",
+                                       sep="\t", skiprows=3)
+            misincorp_5p['sample'] = sample
+            misincorp_5p['end'] = "5p"
+            misincorps.append(misincorp_5p.iloc[:, [15, 16] + list(range(15))])
+            misincorp_3p = pd.read_csv(f"04-analysis/CalbicansSC5314_alignment/damage/{sample}/3p_freq_misincorporations.txt",
+                                       sep="\t", skiprows=3)
+            misincorp_3p['sample'] = sample
+            misincorp_3p['end'] = "3p"
+            misincorps.append(misincorp_3p.iloc[:, [15, 16] + list(range(15))])
 
         misincorps_df = (
             pd.concat(misincorps)
-            .sort_values(['sample', 'End', 'Std', 'Pos'])
+            .rename({'Pos': 'pos'}, axis=1)
+            .sort_values(['sample', 'end', 'pos'])
             )
-        for col in misincorps_df.columns[4:]:
-            misincorps_df[col] = misincorps_df[col].astype(int)
         misincorps_df.to_csv(output[0], sep="\t", index=False)
 
 ################################################################################
