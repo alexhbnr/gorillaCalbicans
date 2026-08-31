@@ -10,7 +10,7 @@ gg_color_hue <- function(n) {
 
 # Load data
 sample_info <- fread("01-resources/aDNA_samples.tsv") |>
-    select(sample_id, material) |>
+    select(sample_id, material, sample_age) |>
     distinct()
 k2 <- fread("05-results/TAXO_Kraken2_ar_bac_plas_vir_hum_fun_plant_uni_vert-aDNA_samples_shotgun.tsv") |>
     pivot_longer(-taxon, names_to = "sample", values_to = "count") |>
@@ -104,21 +104,86 @@ panel_b <- fungal_species |>
     legend.text = element_text(size = 6, face = "italic")
   )
 
+## Panel C: time-line
+age_bins <- k2 |>
+  filter(taxon == "Candida albicans SC5314") |>
+  mutate(calbicans_pos = count >= 10,
+         age_bin = case_when(
+           sample_age <= 2000 ~ sample_age,
+           sample_age > 2000 & sample_age <= 10000 ~ cut(sample_age,
+                                                         breaks = seq(2000, 10000, 500),
+                                                         labels = FALSE),
+           sample_age > 10000 ~ cut(sample_age,
+                                    breaks = seq(10000, 105000, 2500),
+                                    labels = FALSE)
+         ),
+         age_bin = case_when(
+           sample_age <= 2000 ~ age_bin,
+           sample_age > 2000 & sample_age <= 10000 ~ 2000 + age_bin * 500,
+           sample_age > 10000 ~ 10000 + age_bin * 2500
+         ),
+        age_bin = age_bin * (-1),
+        material = factor(material, levels = c("dental calculus", "palaeofaeces"))
+  )
+
+  arrange(material, desc(age_bin), desc(calbicans_pos)) |>
+  mutate(y = rank(calbicans_pos), .by = c(material, age_bin))
+
+age_bins_summary <- age_bins |>
+  filter(calbicans_pos) |>
+  summarise(, count = n(), .by = c(material, age_bin))
+
+age_bins_dotmat <- data.frame(
+    x = rep(age_bins_summary$age_bin, times = age_bins_summary$count),
+    material = rep(age_bins_summary$material, times = age_bins_summary$count),
+    y = unlist(map(age_bins_summary$count, function(x) seq(1, x, 1)))
+  ) |>
+  mutate(y = if_else(material == "palaeofaeces", y * (-1), y))
+
+panel_c <- age_bins_dotmat |>
+  ggplot(aes(x = x, y = y)) +
+  geom_point(aes(colour = material), size = 3.5) +
+  geom_hline(yintercept = 0, colour = "grey20", linewidth = 0.5) +
+  labs(x = "sample age [BP]",
+       y = "number of individuals") +
+  scale_x_continuous(limits = c(-10000, 0),
+                     breaks = seq(-10000, 0, 2000),
+                     labels = format(rev(seq(0, 10000, 2000)), big.mark = ",")) +
+  scale_y_continuous(breaks = seq(-5, 5, 1),
+                     labels = c(rev(seq(1, 5, 1)), seq(0, 5, 1))) +
+  theme_classic(base_size = 8) +
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(0.5, 1),
+    legend.title = element_blank(),
+    legend.frame = element_blank(),
+    legend.justification.inside = c("center", "top"),
+    panel.grid.major = element_line(linewidth = 0.3,
+                                    linetype = 3,
+                                    colour = "grey50"),
+    axis.line = element_blank(),
+    axis.ticks = element_blank()
+  ) +
+  guides(colour = guide_legend(nrow = 1))
+
 # Stitch together
-plot <- panel_a + panel_b +
-  plot_layout(widths = c(0.4, 0.6)) +
+plot <- panel_a + panel_b + panel_c +
+  plot_layout(widths = c(0.4, 0.6),
+              heights = c(0.85, 0.15),
+              design = c("AB
+                          CC")) +
   plot_annotation(tag_levels = "a")
 
 ggsave(snakemake@output[["pdf"]],
        plot = plot,
        width = 160,
-       height = 180,
+       height = 240,
        unit = "mm",
        useDingbats = FALSE)
 
 ggsave(snakemake@output[["png"]],
        plot = plot,
        width = 160,
-       height = 180,
+       height = 240,
        unit = "mm",
        dpi = 300)
