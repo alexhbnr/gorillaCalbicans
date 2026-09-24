@@ -19,11 +19,27 @@ os.environ["OPENBLAS_NUM_THREADS"] = '1'
 os.environ["OMP_NUM_THREADS"] = '1'
 
 #### SAMPLES ###################################################################
-samples = ['BIT001', 'GDC004', 'MTM002', 'WAL001', 'Zape2']
+samples = ['BIT001'] # , 'GDC004', 'MTM002', 'WAL001', 'Zape2']
+seq_data = {
+    'BIT001': ['BIT001', # non-enriched
+               'BIT001.A0101.CB1.1',
+               'BIT001.A0101.CB1.2',
+               'BIT001.A0101.CB1.3'],
+    'GDC004': ['GDC004', # non-enriched
+               'GDC004.A0101.CB1.1'],
+    'MTM002': ['MTM002', # non-enriched
+               'MTM002.A0101.CB1.1'],
+    'WAL001': ['WAL001', # non-enriched
+               'WAL001.A0101.CB1.1'],
+    'ZSM102': ['Zape2'], # non-enriched
+}
 genomes = {
     'CalbicansSC5314': 'http://www.candidagenome.org/download/sequence/C_albicans_SC5314/Assembly22/current/C_albicans_SC5314_A22_current_chromosomes.fasta.gz',
 }
 ################################################################################
+
+wildcard_constraints:
+    sample = "[A-Z]+[0-9]+"
 
 rule all:
     input:
@@ -113,6 +129,22 @@ rule bwa_build:
 
 ################################################################################
 
+#### Concatenate the sequencing data ###########################################
+
+rule concat_fastqs:
+    output:
+        "tmp/genome_alignment/fastqs/{sample}.fastq.gz"
+    message: "Concat all FastQ files into a single one: {wildcards.sample}"
+    resources:
+        mem_mb = 2000
+    params:
+        fastqs = lambda wildcards: " ".join([f"03-data/eager_fastqs/{s}.fastq.gz" for s in seq_data[wildcards.sample]])
+    threads: 1
+    shell:
+        "cat {params.fastqs} > {output}"
+
+################################################################################
+
 #### Align the sequencing data #################################################
 
 rule bwa_aln:
@@ -121,14 +153,14 @@ rule bwa_aln:
         fastq = "tmp/genome_alignment/fastqs/{sample}.fastq.gz"
     output:
         temp("tmp/genome_alignment/bwa/{sample}.sai")
-    message: "Align sequences against the {wildcards.genome} genome using BWA: {wildcards.sample}"
+    message: "Align sequences against the C. albicans SC5314 genome using BWA: {wildcards.sample}"
     container: "docker://quay.io/biocontainers/bwa:0.7.17--he4a0461_11"
     group: "bwa"
     resources:
         mem_mb = 4000
     params:
         index = "03-data/genome_alignment_refgenomes/CalbicansSC5314"
-    threads: 6
+    threads: 16
     shell:
         """
         bwa aln -n 0.01 -k 2 -l 1024 -o 2 \
