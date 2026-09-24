@@ -6,6 +6,7 @@ This folder contains the results of the analyses of this project.
 
   - `PREP_Nextflow_EAGER_noReads_aDNA_samples.tsv`: the overview of the amount of sequences per ancient DNA sample available for analysis
   - `PREP_pairedHMPdata_nReads.tsv`: the overview of the amount of sequences per HMP sample available for analysis
+  - `PREP_Nextflow_EAGER_noReads_enrichedSamples.tsv`: the overview of the amount of sequences per library enriched for _C. albicans_ available for analysis
 
 2. `TAXO`: Taxonomic profiling
 
