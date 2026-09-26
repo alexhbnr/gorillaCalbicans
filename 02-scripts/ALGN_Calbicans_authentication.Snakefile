@@ -4,7 +4,7 @@
 # Step: Authenticate the presence of ancient C. albicans DNA in BIT001 and Zape2
 #
 # Dependent on:
-#   - ALGN_Calbicans_reconstruction.Snakefile
+#   - ALGN_Calbicans_genotyping.Snakefile
 #
 # Alex Hübner
 ################################################################################
@@ -218,8 +218,8 @@ rule damageprofiler:
         """
 
 rule summary_misincorporations:
-    # input:
-    #     expand("04-analysis/CalbicansSC5314_alignment/damage/{sample}/editDistance.txt", sample=samples)
+    input:
+        expand("04-analysis/CalbicansSC5314_alignment/damage/{sample}/editDistance.txt", sample=samples)
     output:
         "05-results/ALGN_Calbicans_authentication_misincorporations.tsv"
     message: "Summarise the amount of DNA damage across all samples"
