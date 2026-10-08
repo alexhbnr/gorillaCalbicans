@@ -88,6 +88,16 @@ rule table_s_captureprobe_templates:
     script:
         "pyscripts/PUBL_Supplementary_tables-table_s_captureprobe_templates.py"
 
+rule table_s_enriched_sequencing_data:
+    output:
+        "06-figures-tables/table_s07_Calbicans_enriched_sequencing_data.ods"
+    message: "Prepare the supplementary table with the information on the newly generated sequencing data enriched for C. albicans DNA"
+    params:
+        info = "01-resources/Calbicans_enrichedsamples.tsv"
+    threads: 1
+    script:
+        "pyscripts/PUBL_Supplementary_tables-table_s_enriched_sequencing_data.py"
+
 rule table_s_genome_quality:
     output:
         "06-figures-tables/table_s08_Calbicans_genome_qualities.ods"
