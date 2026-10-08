@@ -1,11 +1,11 @@
-sample_name	archive	archive_project	archive_sample_accession	library_name	strand_type	library_polymerase	library_treatment	instrument_model	library_layout	library_strategy	read_count	archive_data_accession	file_type	download_links	download_md5s	download_sizes
-BIT001.A	ENA		ERS3774407	BIT001.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture			fastq_all			
-BIT001.A	ENA		ERS3774407	BIT001.A0101.CB1.2	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture			fastq_all			
-BIT001.A	ENA		ERS3774407	BIT001.A0101.CB1.3	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture			fastq_all			
-GDC004.A	ENA		ERS3774404	GDC004.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture			fastq_all			
-MTM002.A	ENA		ERS3774385	MTM002.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture			fastq_all			
-WAL001.A	ENA		ERS3774411	WAL001.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture			fastq_all			
-EXB037.A3601	ENA			EXB037.A3601.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture			fastq_all			
-EXB037.A3701	ENA			EXB037.A3701.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture			fastq_all			
-LIB030.A0120	ENA			LIB030.A0120.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture			fastq_all			
-LIB030.A0121	ENA			LIB030.A0121.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture			fastq_all			
+sample_name	archive	archive_project	archive_sample_accession	library_name	strand_type	library_polymerase	library_treatment	instrument_model	library_layout	library_strategy	archive_data_accession	file_type
+BIT001.A	ENA	PRJEB127169	ERS3774407	BIT001.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture	ERR18015572	fastq_all
+BIT001.A	ENA	PRJEB127169	ERS3774407	BIT001.A0101.CB1.2	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture	ERR18015575	fastq_all
+BIT001.A	ENA	PRJEB127169	ERS3774407	BIT001.A0101.CB1.3	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture	ERR18015588	fastq_all
+GDC004.A	ENA	PRJEB127169	ERS3774404	GDC004.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture	ERR18015598	fastq_all
+MTM002.A	ENA	PRJEB127169	ERS3774385	MTM002.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture	ERR18015646	fastq_all
+WAL001.A	ENA	PRJEB127169	ERS3774411	WAL001.A0101.CB1.1	double	PfuTurbo Cx Hotstart DNA	none	Illumina NovaSeq X	PAIRED	Targeted-Capture	ERR18015649	fastq_all
+EXB037.A3601	ENA	PRJEB127169	ERS31389675	EXB037.A3601.SG1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture	ERR18015653	fastq_all
+EXB037.A3701	ENA	PRJEB127169	ERS12841712	EXB037.A3701.SG1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture	ERR18015654	fastq_all
+LIB030.A0120	ENA	PRJEB127169	ERS31389676	LIB030.A0120.SG1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture	ERR18015656	fastq_all
+LIB030.A0121	ENA	PRJEB127169	ERS12841719	LIB030.A0121.SG1.1	double	PfuTurbo Cx Hotstart DNA	none	NextSeq 500	PAIRED	Targeted-Capture	ERR18015657	fastq_all
