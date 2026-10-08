@@ -6,6 +6,7 @@ this project.
 1. `PREP`: Data preparation
 
   - `PREP_download_from_ENA.Snakefile`: download the raw sequencing data of the ancient DNA samples from ENA.
+  - `PREP_download_from_ENA_enrichedSamples.Snakefile`: download the raw sequencing data of the ancient DNA samples enriched for _C. albicans_ from ENA
   - `PREP_run_nfcore_eager_aDNA_samples.Snakefile`: process the raw sequencing data using nf-core/eager to remove adapter sequences, quality filter and remove human DNA.
   - `PREP_run_nfcore_eager_enrichmentSamples.Snakefile`: process the raw sequencing data of the libraries enriched for _C. albicans_ DNA using nf-core/eager
   - `PREP_prepare_HMP_data.Snakefile`: download the sequencing data of 20 individuals from the Human Microbiome Project with paired stool, tongue, and plaque samples from SRA
